@@ -15,7 +15,7 @@ description: 三层去 AI 味：脚本检测出分级报告（A 机械改/B 建�
 ### 第一步：脚本检测
 
 ```bash
-python scripts/detect.py <文件或目录> [--max-hits 5] [--json]
+python3 scripts/detect.py <文件或目录> [--max-hits 5] [--json]
 ```
 
 拿到分级报告。各级含义和判级依据见 [DETECT.md](./DETECT.md)。**改前这次务必带 `--json` 存档**（第四步对比报告要用）。
@@ -23,7 +23,7 @@ python scripts/detect.py <文件或目录> [--max-hits 5] [--json]
 ### 第 1.5 步：语义层判读（单篇必跑，目录批量可选）
 
 ```bash
-python scripts/detect.py <文件> --candidates --out /tmp/candidates.json
+python3 scripts/detect.py <文件> --candidates --out /tmp/candidates.json
 ```
 
 对抽出的四类候选（同义重命名段 / 段间衔接接口 / 冒号句 / 三连同构组），按 [references/semantic-criteria.md](./references/semantic-criteria.md) 的判据逐条给出 `label`/`confidence`/`reason`，写回 JSON。判断纪律（43 万次打标的教训）：只按判据判不按整体感觉、每条独立判断不看全文、拿不准选兜底标签、禁止自造标签。
@@ -66,8 +66,8 @@ python scripts/detect.py <文件> --candidates --out /tmp/candidates.json
 对改写稿重跑 `detect.py`（带 `--json` 存档），然后生成前后对比报告：
 
 ```bash
-python scripts/detect.py 改后.md --json > /tmp/after.json
-python scripts/report.py 原文.md 改后.md /tmp/before.json /tmp/after.json \
+python3 scripts/detect.py 改后.md --json > /tmp/after.json
+python3 scripts/report.py 原文.md 改后.md /tmp/before.json /tmp/after.json \
     --semantic /tmp/candidates_labeled.json --out 去AI味报告.md
 ```
 

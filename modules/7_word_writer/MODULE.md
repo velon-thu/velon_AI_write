@@ -32,7 +32,7 @@
 2. 调用本模块自带的 Python 生成器并开启 `--verify` 底层 XML 校验（将 `<技能根目录>` 替换为当前 `velon_AI_write` 所在目录路径）：
 
 ```bash
-python "<技能根目录>/modules/7_word_writer/scripts/build_velon_docx.py" --input "<草稿路径.md>" --output "<目标文件.docx>" --verify
+python3 "<技能根目录>/modules/7_word_writer/scripts/build_velon_docx.py" --input "<草稿路径.md>" --output "<目标文件.docx>" --verify
 ```
 
 ### 可选命令行参数

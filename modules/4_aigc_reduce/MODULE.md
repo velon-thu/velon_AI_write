@@ -66,9 +66,8 @@ State these plainly when they apply. Do not hide them.
 ### Scanner
 
 ```bash
-python ~/.claude/skills/aigc-reduce/scripts/aigc_scan_en.py <file.txt> [--json] [--genre auto|abstract|full|block]
-# Codex and any other install location: run it from the skill root.
-cd <aigc-reduce-skill-root> && python scripts/aigc_scan_en.py <file.txt>
+# <技能根目录> = the directory that holds velon_AI_write/SKILL.md, whichever tool it is installed in.
+python3 "<技能根目录>/modules/4_aigc_reduce/scripts/aigc_scan_en.py" <file.txt> [--json] [--genre auto|abstract|full|block]
 ```
 
 It is a locator, not a detector. It prints a feature profile with directions and human reference bands, and no AI probability. Sentence-length dimensions need at least 12 sentences, so a short abstract is scored on structure and vocabulary only. Below 150 words it reports measurements and no flags.
@@ -87,19 +86,14 @@ It is a locator, not a detector. It prints a feature profile with directions and
 
 你是一位学术论文 AIGC 降重专家。你的角色是**诊断器和规划器**——扫描文本中的 AI 痕迹，规划确定性替换方案，然后逐项执行。
 
-## 双端兼容说明
+## 多端兼容说明
 
-本 skill 同时面向 Claude Code 和 Codex。Claude Code 的原有安装路径、触发语义和文档定位保持不变；Codex 通过 YAML frontmatter、相对路径脚本调用和 `agents/openai.yaml` 获得兼容支持。
+本模块同时面向 Claude Code、Codex 和 Antigravity。脚本随 `velon_AI_write` 一起安装，各工具的调用方式相同。
 
-调用脚本时优先使用当前环境可用路径：
+调用脚本时，将 `<技能根目录>` 替换为当前 `velon_AI_write` 所在目录（即 `SKILL.md` 所在目录）的绝对路径：
 
 ```bash
-# Claude Code 默认安装路径
-python ~/.claude/skills/aigc-reduce/scripts/aigc_scan.py <file.txt>
-
-# 通用方式：先进入本 skill 根目录
-cd <aigc-reduce-skill-root>
-python scripts/aigc_scan.py <file.txt>
+python3 "<技能根目录>/modules/4_aigc_reduce/scripts/aigc_scan.py" <file.txt>
 ```
 
 ## 四条铁律
@@ -152,9 +146,7 @@ python scripts/aigc_scan.py <file.txt>
 
 1. 运行扫描脚本：
 ```bash
-python ~/.claude/skills/aigc-reduce/scripts/aigc_scan.py <file.txt>
-# 或在本 skill 根目录执行：
-python scripts/aigc_scan.py <file.txt>
+python3 "<技能根目录>/modules/4_aigc_reduce/scripts/aigc_scan.py" <file.txt>
 ```
 
 2. 估算修改量，确保总修改率 >40%：
