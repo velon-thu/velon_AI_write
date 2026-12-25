@@ -6,42 +6,59 @@ disable-model-invocation: true
 user-invocable: true
 ---
 
-# velon_AI_write — 个人专属七合一去 AI 味与纯净 Word 写作总控台
+# velon_AI_write
 
-## 铁律 0：严格手动调用与强制单点路由（最高优先级）
+## 铁律 0：仅限手动调用（禁止主动触发）
 
-1. **禁止主动触发**：如果用户在当前对话中没有明确点名调用 `velon_AI_write`（或 `/velon_AI_write`），**严禁主动执行本技能**。
-2. **禁止自作主张猜模块**：调用本技能时，用户**必须明确指定使用下方 `1` ~ `7` 中的哪一项**（支持单独指定某一项，或指定 **`1~6 中某一项 + 7`** 组合完成“写作/去AI味 + 导出定制 Word”）。
-   - 若用户只说了“用 `velon_AI_write` 帮我改下这段话”，**没有指明用 1~7 里的哪一项**，你**绝对不能**自行猜测或偷读下面的子模块文件！必须先输出下方的【七大模块菜单】请用户指定编号。
-   - 若用户指定了 **第 5 项（自媒体写作）**，但没有指明是 **`5A 富有逻辑型`** 还是 **`5B 脑残口播型`**，也必须先追问一句确认流派。
-3. **按需隔离加载（防串味 & 省 Token）**：确认用户指定的编号后，**只准读取该编号对应的 `MODULE.md` 及其关联文件**，严禁读取任何未指定的其他编号目录，防止不同文体规则互相打架！
+如果用户在当前消息中没有明确调用 `velon_AI_write`（或 `/velon_AI_write`），**严禁主动激活或执行本技能**。
 
 ---
 
-## 七大模块菜单与路由表
+## 第一步：调用后一律先列出八个模块询问，并启动 2 分钟超时默认机制
 
-本技能目录结构基于当前 `SKILL.md` 所在根目录定位（所有子模块均位于同级的 `./modules/` 下）：
+用户每次调用本技能后，**无论用户在调用消息中附带了什么文本内容，都严禁跳过询问直接读取子模块执行**，必须严格按以下顺序执行第一步：
 
-| 编号 | 模块名称与适用场景 | 对应加载的模块入口文件（仅在用户指定该编号时读取！） |
-| :---: | :--- | :--- |
-| **1** | **通用去 AI 味（适合短文章 / 日常文稿润色）**<br>源自 `Humanizer-zh`：保事实与确定度，清理短文空话、重复与模板表达 | [modules/1_general_short/MODULE.md](./modules/1_general_short/MODULE.md) |
-| **2** | **润色论文（适合长文章 / 语料统计深度去 AI 味）**<br>源自 `lieflat-less-ai-tone`：`detect.py` 定量检测 + 语义层判读 + 分级改写与复测 | [modules/2_paper_polish_long/MODULE.md](./modules/2_paper_polish_long/MODULE.md) |
-| **3** | **突破防御性写作（学术/观点鲜明直给）**<br>源自 `anti-defensive-writing`：剔除论文中过度叠甲、无意义免责铺垫与假谦虚（英文稿读同目录 `MODULE_EN.md`） | [modules/3_anti_defensive/MODULE.md](./modules/3_anti_defensive/MODULE.md) |
-| **4** | **降低论文 AIGC 率（中英学术查重降率专项）**<br>源自 `aigc-reduce`：`aigc_scan.py` 扫描 + 三轮改写协议打破统计平滑度，锁死术语数据引文 | [modules/4_aigc_reduce/MODULE.md](./modules/4_aigc_reduce/MODULE.md) |
-| **5** | **自媒体写作**（需区分两个子流派）：<br>• **5A 富有逻辑型**（源自李继刚 `ljg-writes`：概念可指认、关系可运行、经得住反例的深度逻辑文）<br>• **5B 脑残口播型**（源自 `taishang-laojun`：短视频爆款钩子、口语接地气口播稿与去 AI 味六刀） | • 5A 逻辑型：[modules/5_self_media/logic_ljg/MODULE.md](./modules/5_self_media/logic_ljg/MODULE.md)<br>• 5B 口播型：[modules/5_self_media/spoken_taishang/MODULE.md](./modules/5_self_media/spoken_taishang/MODULE.md) |
-| **6** | **小说写作**（源自 `oh-story` 精选核心四件套，按任务子目标按需选读）：<br>• 小说去 AI 味润色：`deslop/MODULE.md`<br>• 长篇小说创作：`long_write/MODULE.md`<br>• 短篇故事创作：`short_write/MODULE.md`<br>• 小说审稿质检：`review/MODULE.md` | • 去味：[modules/6_novel_writing/deslop/MODULE.md](./modules/6_novel_writing/deslop/MODULE.md)<br>• 长篇：[modules/6_novel_writing/long_write/MODULE.md](./modules/6_novel_writing/long_write/MODULE.md)<br>• 短篇：[modules/6_novel_writing/short_write/MODULE.md](./modules/6_novel_writing/short_write/MODULE.md)<br>• 审稿：[modules/6_novel_writing/review/MODULE.md](./modules/6_novel_writing/review/MODULE.md) |
-| **7** | **Word 写作与纯净排版导出（`.docx`）**<br>纯黑 `#000000` + 中文 `仿宋_GB2312` + 英文 `Times New Roman` + 小四 12pt + 1.5 倍行距 + 首行缩进 2 字符 + 无页眉页脚 + 无夸张大字重点突出样式 | [modules/7_word_writer/MODULE.md](./modules/7_word_writer/MODULE.md) |
+1. **在对话中用普通文本原样列出以下八个模块，询问用户使用哪个模块**（**严禁使用 `ask_question` / `AskUserQuestion` 等阻塞式弹窗工具**，否则会导致 2 分钟定时器无法在超时后自动接管执行）：
+
+   - `1-通用/短句`
+   - `2-长文润色与评价`
+   - `3-突破防御性写作`
+   - `4-降低学术论文的AIGC率`
+   - `5A-有脑子的自媒体创作`
+   - `5B-短视频口播创作`
+   - `6-小说写作`
+   - `7-word排版`
+
+   同时提示用户：请回复要使用的模块编号（如超过 2 分钟未选择，将默认使用 `1-通用/短句`）。
+
+2. **在同一轮立即启动 2 分钟（120 秒）超时定时器并结束本轮等待**：
+   - 若当前环境支持 `schedule` 工具（如 Antigravity）：在输出上述询问文本的同一轮，立即调用 `schedule` 工具，参数严格设为：
+     - `DurationSeconds`: `120`
+     - `TimerCondition`: `"any"`（用户在 2 分钟内一旦回复，定时器自动提前取消）
+     - `Prompt`: `"用户已超过2分钟没有选择模块，请立即默认按【1-通用/短句】读取 ./modules/1_general_short/MODULE.md 并执行下一步。"`
+   - 调用完 `schedule` 后**立即结束当前轮次（不再调用任何其他工具，也不要提前偷读 `./modules/` 下的文件）**，等待用户回复或 2 分钟定时器唤醒。
 
 ---
 
-## 标准执行工作流
+## 第二步：根据用户选择（或 2 分钟超时默认项）按需加载模块执行
 
-1. **核验指令参数**：
-   - 检查用户是否已明确指定 `1` ~ `7` 编号（例如：“调用 `velon_AI_write`，用第 2 项润色下面这篇长文”，或“调用 `velon_AI_write` 的 3+7 写一段并导出 Word”）。
-   - **未指定编号时**：立即停止，打印上方 `1` ~ `7` 简明选项菜单询问用户，等待用户回复后再继续。
-2. **加载指定子模块**：
-   - 仅使用 `read_file` 读取用户所选编号对应的 `MODULE.md`。
-   - 若该 `MODULE.md` 内部引用了同目录下的 `references/*.md`、`Workflows/*.md` 或 `scripts/*.py` / `*.js`，请以**该 `MODULE.md` 所在的子目录**为相对路径基准去读取或执行（Windows 环境下 Python 命令统一使用 `python`）。
-3. **组合输出 Word（当用户同时选了 `7` 或单独选了 `7`）**：
-   - 若是 `X + 7`（如 `1+7`、`2+7`、`4+7`）：先严格遵循 `X` 模块规则完成文字起草或去 AI 味改稿，再读取 `modules/7_word_writer/MODULE.md`，调用 `build_velon_docx.py --verify` 输出纯净 `.docx` 文件。
-   - 若是单独选 `7`：直接读取 `modules/7_word_writer/MODULE.md`，按文面铁律处理文稿并通过 `build_velon_docx.py --verify` 生成 `.docx`。
+- **若用户在 2 分钟内回复了选择**：读取用户所选模块对应的入口文件执行下一步（若用户同时选择了写作/润色模块与 `7-word排版`，则先按所选写作模块完成文本处理，再按 `7-word排版` 导出 `.docx`）。
+- **若用户超过 2 分钟没有选择（收到 120 秒定时器超时唤醒通知）**：默认选择 **`1-通用/短句`**，立即读取 `./modules/1_general_short/MODULE.md` 对用户待处理的文本执行下一步（若用户调用时还未提供待处理文本，则告知已默认进入 `1-通用/短句` 模式并请用户发送文本）。
+- **隔离原则**：只准读取被选定模块对应的 `MODULE.md` 及其同目录下的关联文件，**严禁读取任何未选中的其他模块目录**。
+
+---
+
+## 八个模块对应路由表
+
+以下路径均相对于当前 `SKILL.md` 所在根目录：
+
+| 模块 | 对应加载入口文件 |
+| :--- | :--- |
+| `1-通用/短句` | [modules/1_general_short/MODULE.md](./modules/1_general_short/MODULE.md) |
+| `2-长文润色与评价` | [modules/2_paper_polish_long/MODULE.md](./modules/2_paper_polish_long/MODULE.md) |
+| `3-突破防御性写作` | [modules/3_anti_defensive/MODULE.md](./modules/3_anti_defensive/MODULE.md)（英文论文读同目录 `MODULE_EN.md`） |
+| `4-降低学术论文的AIGC率` | [modules/4_aigc_reduce/MODULE.md](./modules/4_aigc_reduce/MODULE.md) |
+| `5A-有脑子的自媒体创作` | [modules/5_self_media/logic_ljg/MODULE.md](./modules/5_self_media/logic_ljg/MODULE.md) |
+| `5B-短视频口播创作` | [modules/5_self_media/spoken_taishang/MODULE.md](./modules/5_self_media/spoken_taishang/MODULE.md) |
+| `6-小说写作` | • 去 AI 味：[modules/6_novel_writing/deslop/MODULE.md](./modules/6_novel_writing/deslop/MODULE.md)<br>• 长篇写作：[modules/6_novel_writing/long_write/MODULE.md](./modules/6_novel_writing/long_write/MODULE.md)<br>• 短篇写作：[modules/6_novel_writing/short_write/MODULE.md](./modules/6_novel_writing/short_write/MODULE.md)<br>• 审稿质检：[modules/6_novel_writing/review/MODULE.md](./modules/6_novel_writing/review/MODULE.md) |
+| `7-word排版` | [modules/7_word_writer/MODULE.md](./modules/7_word_writer/MODULE.md)（调用同模块 `scripts/build_velon_docx.py --verify` 输出 `.docx`） |
