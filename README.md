@@ -34,13 +34,6 @@
 
 欢迎补充与共同创作这个仓库！
 
-## 贡献者
-
-- [Velon](https://github.com/velon-thu)
-- [Claude Code](https://github.com/claude)
-- [Codex](https://github.com/codex)
-- [Antigravity](https://github.com/google-antigravity)
-
 ## 致谢与来源
 
 本仓库集成了以下开源项目的规则、词表与检测脚本，谨向各位原作者致谢（各子模块内容分别遵循其源仓库原有的开源协议与使用约定）：
