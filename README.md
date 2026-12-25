@@ -1,18 +1,21 @@
 # velon_AI_write
 
-把常用的中文“去 AI 味”写作规则与朴素 Word（`.docx`）排版脚本整合在同一个入口下的 Agent Skill，兼容 Antigravity、Claude Code 和 Codex。
+减少AI写作痕迹，让AI创作的文字看起来像是人写的。兼容 Antigravity、Claude Code 和 Codex。
 
 ## 为什么做这个仓库
 
-日常用 AI 写中文材料时，有三个很实际的问题：
+1、AI写出来的内容有非常重的“AI味”，别人一看就是AI  
+2、AI输出的word格式非常奇怪，别人一看就知道是AI生成的了  
+3、github上有非常多去AI味的skill，但是如果把所有的skill都装入agent，不仅会引起调度的混乱且花费的token也会增加
 
-1. AI 写出来的内容“AI 味”很重，套话、假对比和机械排比多，别人一眼就能看出来是机器生成的。
-2. AI 导出的 Word 文档格式很怪，中英文字体混杂，经常带着默认蓝色大号标题、分割线和满篇随机加粗的重点词，一看就不像真人排的稿子。
-3. GitHub 上已经有不少优秀的去 AI 味 Skill，但如果把它们一股脑全装进 Agent，不同文体的规则会互相打架（比如自媒体要求碎句口语，论文和公文严禁口语化），既引起调度混乱，又白白增加每次对话的 Token 开销。
+本项目拟整合所有的去AI味的skill，编写统一的入口，在不同协作场景下采用不同的规则（写中文论文、公众号/小红书等自媒体。。。。）
 
-随着基础模型能力越来越强，常驻挂载过多 Skill 反而容易束缚模型原本的表达能力；但到了需要对外交付稿件的时候（写中文论文、发公众号或短视频口播、交标准格式 Word 文档），又确实需要一套明确的文风和排版规范。
+## 使用方法
+把这个项目的github链接拷贝给你的agent让它安装即可！
 
-因此有了这个仓库：把不同场景的去 AI 味和写作模块收进同一个目录，只暴露根目录唯一一个 `SKILL.md` 入口，并在头部加上了标准开关 `disable-model-invocation: true`（禁止模型自动触发，平时完全静默，只有用户主动点名调用时才生效）。内部子模块的说明文件统一改名为 `MODULE.md`，仅在选定模块后按需加载对应规则。
+日常使用方法如下：（根据需要选择对应的选项）
+
+![日常使用方法示例](./assets/usage-demo.jpg)
 
 ## 包含的八个模块
 
@@ -27,56 +30,9 @@
 | `6-小说写作` | 包含网文/小说去 AI 味（`deslop`）、长篇写作、短篇故事写作与审稿质检子模块 |
 | `7-word排版` | 底层 OOXML 强制统一格式：纯黑色字体（`#000000`），中文 `仿宋_GB2312`，英文与数字 `Times New Roman`，全文小四号（12pt），1.5 倍行距，正文首行缩进 2 字符，无页眉页脚，不做夸张大字标题和正文关键词乱加粗 |
 
-## 安装与准备
-
-1. 将本仓库克隆到本地对应的全局 Skill 目录（任选你正在使用的客户端，也可以克隆到常用目录后通过软链接挂载）：
-
-```bash
-# Antigravity
-git clone https://github.com/velon-thu/velon_AI_write.git ~/.gemini/config/skills/velon_AI_write
-
-# Claude Code
-git clone https://github.com/velon-thu/velon_AI_write.git ~/.claude/skills/velon_AI_write
-
-# Codex
-git clone https://github.com/velon-thu/velon_AI_write.git ~/.codex/skills/velon_AI_write
-```
-
-2. 如需使用 `7-word排版` 导出 `.docx` 文档，本地需安装 Python 3 与 `python-docx`：
-
-```bash
-pip install python-docx
-```
-
-## 使用方法
-
-本技能不会在普通对话中自动触发。使用时请在对话中显式调用 `velon_AI_write`（或输入 `/velon_AI_write`）：
-
-1. **触发询问**：调用后，Agent 会先把上述八个模块列出来，询问你要使用哪一个模块。
-2. **选择或超时默认**：回复模块编号（如 `1`、`2`、`5A`、`7`，或 `2+7` 组合导出 Word）后进入下一步；如果超过 **2 分钟**没有选择，Agent 会自动默认选择 **`1-通用/短句`** 继续执行。
-
-调用示例：
-
-```text
-/velon_AI_write
-帮我处理下面这段文字：
-[粘贴草稿]
-```
-
-随后在 Agent 列出的八个模块中回复对应编号（或等待 2 分钟自动按 `1-通用/短句` 处理）。
-
 ## 扩展与共同创作
 
-欢迎对本仓库进行扩展或提交 PR 共同维护（例如补充公文、技术文档、英译中等新场景规则，或增加新的本地排版模板）。
-
-扩展新模块的操作可以直接交给你的 Agent 自动执行，只需向 Agent 发送类似下面的指令：
-
-```text
-请帮我在 velon_AI_write 仓库中扩展一个新的写作场景模块：
-1. 在 modules/ 下新建编号目录（例如 8_xxx/）；
-2. 将该场景的规则文件命名为 MODULE.md（不要命名为 SKILL.md，避免被客户端扫描器当成独立全局技能自动触发），配套词表或脚本放在同级的 references/ 或 scripts/ 下；
-3. 在根目录 SKILL.md 的询问列表与路由表中补充该模块，并更新 README.md。
-```
+欢迎补充与共同创作这个仓库！
 
 ## 致谢与来源
 
